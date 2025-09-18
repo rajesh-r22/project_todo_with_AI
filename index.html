@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <h1>todo list</h1>
+    <br>
+    <form>
+        <div>
+            <input type="text" id="inputValue">
+            <button class="btn">add todo </button>
+        </div>
+        <section class="todo-list-elem"></section>
+
+    </form>
+    <script>
+        let localTodoList = [];
+
+
+        const mainTodoElem = document.querySelector(".todo-list-elem");
+        const inputValue = document.getElementById("inputValue");
+
+        const getTodoListFromLocal = () => {
+            return JSON.parse(localStorage.getItem("dineshStorage"));
+        };
+
+        const addTodoListFromLocalStorage = (localTodoList) => {
+            return localStorage.setItem("dineshStorage", JSON.stringify(localTodoList)
+            )
+        }
+        localTodoList = getTodoListFromLocal() || [];
+
+        const addTodoDynamicElem = (curElem) => {
+            const divElement = document.createElement("div");
+            divElement.classList.add("main_todo_div");
+            divElement.innerHTML = `<li>${curElem}</li>  <button class="deleteBtn">Delete</button>`;
+            mainTodoElem.append(divElement);
+        }
+
+        const addTodoList = (e) => {
+            e.preventDefault();
+
+            const todoListvalue = inputValue.value.trim();
+            inputValue.value = "";
+            if (todoListvalue != "" && !localTodoList.includes(todoListvalue)) {
+
+
+                localTodoList.push(todoListvalue);
+                localTodoList = [...new Set(localTodoList)];
+                console.log(localTodoList);
+
+                localStorage.setItem("dineshStorage", JSON.stringify(localTodoList));
+
+
+                addTodoDynamicElem(todoListvalue);
+            }
+        };
+        const showTodoList = () => {
+            console.log(localTodoList);
+
+            localTodoList.forEach((curElem) => {
+                addTodoDynamicElem(curElem);
+            })
+        };
+        showTodoList();
+
+        // remove the data
+        const removeTodoElem = (e) => {
+            const clickedBtn = e.target; // clearer name
+            let todoListContent = clickedBtn.previousElementSibling.innerText;
+            let parentElem = clickedBtn.parentElement; // correct spelling
+
+            console.log(todoListContent);
+
+            localTodoList = localTodoList.filter((curTodo) => {
+                return curTodo.toLowerCase() !== todoListContent.toLowerCase();
+            });
+            
+            localStorage.setItem("dineshStorage", JSON.stringify(localTodoList)); // update storage
+            parentElem.style.transition = "all 0.4s ease";
+            parentElem.style.transform = "scale(0)";
+            parentElem.style.opacity = "0";
+
+            setTimeout(() => {
+                parentElem.remove();
+            }, 400);
+         
+
+            console.log(localTodoList);
+        };
+        mainTodoElem.addEventListener("click", (e) => {
+            e.preventDefault();
+            if (e.target.classList.contains("deleteBtn")) {
+                removeTodoElem(e);
+            }
+        });
+
+
+        document.querySelector(".btn").addEventListener('click', (e) => {
+
+            addTodoList(e);
+        });
+    </script>
+</body>
+
+</html>
